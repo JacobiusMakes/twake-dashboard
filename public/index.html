@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twake Search</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2a2d3a;
+      --text: #e1e4ed;
+      --muted: #8b8fa3;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --chat: #22c55e;
+      --mail: #3b82f6;
+      --drive: #f59e0b;
+      --share: #ec4899;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .header h1 span { color: var(--accent); }
+    .header p {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+    }
+
+    /* Search bar */
+    .search-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .search-bar input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-bar input:focus { border-color: var(--accent); }
+    .search-bar input::placeholder { color: var(--muted); }
+
+    /* Source filters */
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 0.375rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { border-color: var(--text); color: var(--text); }
+    .filter-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(99,102,241,0.1); }
+    .filter-btn .dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-right: 0.375rem;
+      vertical-align: middle;
+    }
+    .filter-btn .dot.chat { background: var(--chat); }
+    .filter-btn .dot.mail { background: var(--mail); }
+    .filter-btn .dot.drive { background: var(--drive); }
+    .filter-btn .dot.share { background: var(--share); }
+
+    /* Meta info */
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+
+    /* Results */
+    .results { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .result-card {
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: border-color 0.15s;
+    }
+    .result-card:hover { border-color: var(--accent); }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.375rem;
+    }
+    .source-badge {
+      font-size: 0.6875rem;
+      padding: 0.125rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .source-badge.chat { background: rgba(34,197,94,0.15); color: var(--chat); }
+    .source-badge.mail { background: rgba(59,130,246,0.15); color: var(--mail); }
+    .source-badge.drive { background: rgba(245,158,11,0.15); color: var(--drive); }
+    .source-badge.share { background: rgba(236,72,153,0.15); color: var(--share); }
+
+    .result-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--text);
+    }
+    .result-snippet {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 0.25rem;
+    }
+    .result-footer {
+      display: flex;
+      gap: 1rem;
+      margin-top: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Stats bar */
+    .stats-bar {
+      margin-top: 2rem;
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-value { font-size: 1.25rem; font-weight: 700; color: var(--text); }
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 0.125rem; }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+    }
+    .empty .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+
+    /* Loading */
+    .loading { text-align: center; padding: 2rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1><span>twake</span>-search</h1>
+      <p>Unified search across Chat, Mail, Drive, and LinShare</p>
+    </div>
+
+    <div class="search-bar">
+      <input type="text" id="query" placeholder="Search across all Twake services..."
+             autofocus autocomplete="off">
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-source="all">All</button>
+      <button class="filter-btn" data-source="chat"><span class="dot chat"></span>Chat</button>
+      <button class="filter-btn" data-source="mail"><span class="dot mail"></span>Mail</button>
+      <button class="filter-btn" data-source="drive"><span class="dot drive"></span>Drive</button>
+      <button class="filter-btn" data-source="share"><span class="dot share"></span>LinShare</button>
+    </div>
+
+    <div class="meta" id="meta" style="display:none">
+      <span id="result-count"></span>
+      <span id="query-time"></span>
+    </div>
+
+    <div id="results" class="results">
+      <div class="empty">
+        <div class="icon">&#128269;</div>
+        <div>Type a query to search across all Twake Workplace services</div>
+      </div>
+    </div>
+
+    <div class="stats-bar" id="stats-bar"></div>
+  </div>
+
+  <script>
+    const query = document.getElementById('query');
+    const resultsEl = document.getElementById('results');
+    const metaEl = document.getElementById('meta');
+    const countEl = document.getElementById('result-count');
+    const timeEl = document.getElementById('query-time');
+    const statsBar = document.getElementById('stats-bar');
+    let activeSource = 'all';
+    let debounceTimer;
+
+    // Source filters
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeSource = btn.dataset.source;
+        doSearch();
+      });
+    });
+
+    // Debounced search on keyup
+    query.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(doSearch, 200);
+    });
+
+    // Enter key
+    query.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { clearTimeout(debounceTimer); doSearch(); }
+    });
+
+    async function doSearch() {
+      const q = query.value.trim();
+      if (!q) {
+        metaEl.style.display = 'none';
+        resultsEl.innerHTML = `<div class="empty"><div class="icon">&#128269;</div><div>Type a query to search across all Twake Workplace services</div></div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = '<div class="loading">Searching...</div>';
+
+      const params = new URLSearchParams({ q, limit: 20 });
+      if (activeSource !== 'all') params.set('sources', activeSource);
+
+      try {
+        const res = await fetch(`/api/search?${params}`);
+        const data = await res.json();
+
+        if (data.error) {
+          resultsEl.innerHTML = `<div class="empty"><div class="icon">&#9888;</div><div>${data.error}</div></div>`;
+          metaEl.style.display = 'none';
+          return;
+        }
+
+        metaEl.style.display = 'flex';
+        countEl.textContent = `${data.total} result${data.total === 1 ? '' : 's'}`;
+        timeEl.textContent = `${data.queryTimeMs}ms`;
+
+        if (!data.results.length) {
+          resultsEl.innerHTML = `<div class="empty"><div class="icon">&#128528;</div><div>No results for "${q}"</div></div>`;
+          return;
+        }
+
+        resultsEl.innerHTML = data.results.map(r => `
+          <div class="result-card">
+            <div class="result-header">
+              <span class="source-badge ${r.source}">${r.source}</span>
+              <span class="result-title">${esc(r.title || r.sourceId)}</span>
+            </div>
+            <div class="result-snippet">${esc(r.snippet || '')}</div>
+            <div class="result-footer">
+              <span>${r.author || 'unknown'}</span>
+              <span>${r.timestamp ? timeAgo(r.timestamp) : ''}</span>
+              ${r.score ? `<span>score: ${r.score.toFixed(4)}</span>` : ''}
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        resultsEl.innerHTML = `<div class="empty"><div class="icon">&#9888;</div><div>Error: ${err.message}</div></div>`;
+      }
+    }
+
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function timeAgo(ts) {
+      const diff = Date.now() - ts;
+      if (diff < 60000) return 'just now';
+      if (diff < 3600000) return `${Math.floor(diff/60000)}m ago`;
+      if (diff < 86400000) return `${Math.floor(diff/3600000)}h ago`;
+      return `${Math.floor(diff/86400000)}d ago`;
+    }
+
+    // Load stats
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/stats');
+        const data = await res.json();
+        const sources = data.bySource || {};
+        statsBar.innerHTML = `
+          <div class="stat"><div class="stat-value">${data.totalDocuments || 0}</div><div class="stat-label">Documents</div></div>
+          <div class="stat"><div class="stat-value">${sources.chat || 0}</div><div class="stat-label">Chat</div></div>
+          <div class="stat"><div class="stat-value">${sources.mail || 0}</div><div class="stat-label">Mail</div></div>
+          <div class="stat"><div class="stat-value">${sources.drive || 0}</div><div class="stat-label">Drive</div></div>
+          <div class="stat"><div class="stat-value">${sources.share || 0}</div><div class="stat-label">LinShare</div></div>
+        `;
+      } catch {}
+    }
+    loadStats();
+  </script>
+</body>
+</html>

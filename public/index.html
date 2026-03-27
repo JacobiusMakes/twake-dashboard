@@ -5,451 +5,374 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Twake Search</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,350;14..32,400;14..32,500;14..32,550;14..32,600&display=swap" rel="stylesheet">
   <style>
+    /* ───────── Foundation ───────── */
     :root {
-      --bg: #09090b;
-      --surface: #18181b;
-      --surface-2: #27272a;
-      --border: #3f3f46;
-      --text: #fafafa;
-      --text-2: #a1a1aa;
-      --text-3: #71717a;
-      --accent: #8b5cf6;
-      --accent-2: #a78bfa;
-      --accent-glow: rgba(139, 92, 246, 0.15);
-      --chat: #34d399;
-      --chat-bg: rgba(52,211,153,0.08);
-      --mail: #60a5fa;
-      --mail-bg: rgba(96,165,250,0.08);
-      --drive: #fbbf24;
-      --drive-bg: rgba(251,191,36,0.08);
-      --share: #f472b6;
-      --share-bg: rgba(244,114,182,0.08);
-      --radius: 12px;
-      --mono: 'JetBrains Mono', monospace;
+      --bg:       #111113;
+      --bg-sub:   #19191c;
+      --el:       #222225;
+      --el-hover: #2c2c30;
+      --border:   #2e2e32;
+      --border-2: #3a3a3f;
+      --tx:       #ededef;
+      --tx-2:     #a0a0a8;
+      --tx-3:     #6e6e76;
+      --accent:   #7c6aef;
+      --accent-t: rgba(124,106,239,.12);
+      --green:    #3dd68c;
+      --blue:     #4da6ff;
+      --amber:    #f0b449;
+      --rose:     #ee6e9a;
+      --green-t:  rgba(61,214,140,.10);
+      --blue-t:   rgba(77,166,255,.10);
+      --amber-t:  rgba(240,180,73,.10);
+      --rose-t:   rgba(238,110,154,.10);
+      --r: 10px;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 0 0 1px var(--border);
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 15px; }
     body {
-      font-family: 'Inter', -apple-system, system-ui, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+      color: var(--tx);
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100dvh;
     }
+    ::selection { background: var(--accent-t); color: var(--tx); }
 
-    .app {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 3rem 1.25rem 4rem;
-    }
+    /* ───────── Layout ───────── */
+    .shell { max-width: 640px; margin: 0 auto; padding: 56px 20px 80px; }
 
-    /* ── Header ─────────────────────────────────────────── */
-    .header {
-      text-align: center;
-      margin-bottom: 2.5rem;
-    }
-    .logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.125rem;
-      font-size: 1.125rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin-bottom: 0.375rem;
-    }
-    .logo .t { color: var(--accent-2); }
-    .logo .s { color: var(--text-3); }
-    .tagline {
-      font-size: 0.8125rem;
-      color: var(--text-3);
-      letter-spacing: 0.02em;
-    }
-
-    /* ── Search ─────────────────────────────────────────── */
-    .search-wrap {
-      position: relative;
-      margin-bottom: 0.75rem;
-    }
-    .search-icon {
-      position: absolute;
-      left: 1rem;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 18px; height: 18px;
-      color: var(--text-3);
-      pointer-events: none;
-    }
-    .search-input {
-      width: 100%;
-      padding: 0.875rem 1rem 0.875rem 2.75rem;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.9375rem;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .search-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-glow);
-    }
-    .search-input::placeholder { color: var(--text-3); }
-    .search-shortcut {
-      position: absolute;
-      right: 0.75rem;
-      top: 50%;
-      transform: translateY(-50%);
-      font-family: var(--mono);
-      font-size: 0.6875rem;
-      color: var(--text-3);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 0.125rem 0.375rem;
-      opacity: 0.7;
-    }
-
-    /* ── Filters ────────────────────────────────────────── */
-    .filters {
-      display: flex;
-      gap: 0.375rem;
-      margin-bottom: 1.5rem;
-    }
-    .pill {
-      padding: 0.3125rem 0.625rem;
-      border-radius: 100px;
-      border: 1px solid transparent;
-      background: var(--surface);
-      color: var(--text-3);
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s;
-      display: flex;
-      align-items: center;
-      gap: 0.375rem;
-    }
-    .pill:hover { color: var(--text-2); border-color: var(--border); }
-    .pill.on { border-color: var(--accent); color: var(--accent-2); background: var(--accent-glow); }
-    .pill .ico {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    /* ── Meta row ───────────────────────────────────────── */
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      color: var(--text-3);
-      margin-bottom: 0.75rem;
-      padding: 0 0.125rem;
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
-    .meta-row.visible { opacity: 1; }
-    .meta-row .time { font-family: var(--mono); }
-
-    /* ── Results ────────────────────────────────────────── */
-    .results { display: flex; flex-direction: column; gap: 0.5rem; }
-
-    .card {
-      padding: 0.875rem 1rem;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
-      cursor: default;
-    }
-    .card:hover {
-      border-color: var(--accent);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 24px rgba(0,0,0,0.3);
-    }
-    .card-top {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .badge {
-      font-family: var(--mono);
-      font-size: 0.625rem;
-      font-weight: 500;
-      padding: 0.1875rem 0.4375rem;
-      border-radius: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-    .badge.chat { background: var(--chat-bg); color: var(--chat); }
-    .badge.mail { background: var(--mail-bg); color: var(--mail); }
-    .badge.drive { background: var(--drive-bg); color: var(--drive); }
-    .badge.share { background: var(--share-bg); color: var(--share); }
-
-    .card-title {
-      font-size: 0.875rem;
+    /* ───────── Brand ───────── */
+    .brand { margin-bottom: 32px; }
+    .brand h1 {
+      font-size: .8125rem;
       font-weight: 600;
-      color: var(--text);
-      line-height: 1.3;
-    }
-    .card-body {
-      font-size: 0.8125rem;
-      color: var(--text-2);
-      line-height: 1.6;
-      margin-top: 0.375rem;
-    }
-    .card-body mark {
-      background: var(--accent-glow);
-      color: var(--accent-2);
-      border-radius: 2px;
-      padding: 0 0.125rem;
-    }
-    .card-foot {
-      display: flex;
-      gap: 0.75rem;
-      margin-top: 0.5rem;
-      font-size: 0.6875rem;
-      font-family: var(--mono);
-      color: var(--text-3);
-    }
-
-    /* ── Stats strip ───────────────────────────────────── */
-    .stats {
-      margin-top: 2.5rem;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 0.375rem;
-    }
-    .stat-box {
-      text-align: center;
-      padding: 0.75rem 0.25rem;
-      border-radius: var(--radius);
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
-    .stat-num {
-      font-size: 1.375rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-    .stat-num.chat { color: var(--chat); }
-    .stat-num.mail { color: var(--mail); }
-    .stat-num.drive { color: var(--drive); }
-    .stat-num.share { color: var(--share); }
-    .stat-lbl {
-      font-size: 0.625rem;
-      color: var(--text-3);
+      letter-spacing: .06em;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-top: 0.125rem;
+      color: var(--tx-3);
     }
+    .brand h1 b { color: var(--accent); font-weight: 600; }
 
-    /* ── Empty / Loading ───────────────────────────────── */
-    .empty-state {
-      text-align: center;
-      padding: 3.5rem 1rem;
+    /* ───────── Search ───────── */
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
     }
-    .empty-state .glyph {
-      font-size: 2.5rem;
-      margin-bottom: 0.75rem;
-      filter: grayscale(1) opacity(0.4);
+    .search-box svg {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px; color: var(--tx-3); pointer-events: none;
+      transition: color .15s;
     }
-    .empty-state p {
-      color: var(--text-3);
-      font-size: 0.8125rem;
-      line-height: 1.5;
-    }
-    .empty-state kbd {
-      font-family: var(--mono);
-      font-size: 0.6875rem;
-      background: var(--surface-2);
+    .search-box:focus-within svg { color: var(--accent); }
+    .search-box input {
+      width: 100%;
+      height: 44px;
+      padding: 0 44px 0 40px;
+      background: var(--el);
       border: 1px solid var(--border);
+      border-radius: var(--r);
+      color: var(--tx);
+      font: inherit;
+      font-size: .9375rem;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .search-box input:focus {
+      border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+      box-shadow: 0 0 0 3px var(--accent-t);
+    }
+    .search-box input::placeholder { color: var(--tx-3); }
+    .kbd {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      font-size: .6875rem; line-height: 1; font-weight: 500;
+      color: var(--tx-3); background: var(--bg-sub);
+      border: 1px solid var(--border); border-radius: 5px;
+      padding: 3px 6px;
+    }
+
+    /* ───────── Filters ───────── */
+    .bar {
+      display: flex; align-items: center; gap: 6px;
+      margin-bottom: 20px;
+    }
+    .chip {
+      height: 28px; padding: 0 10px;
+      display: inline-flex; align-items: center; gap: 5px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--tx-3);
+      font: inherit; font-size: .75rem; font-weight: 500;
+      cursor: pointer;
+      transition: all .12s;
+    }
+    .chip:hover { color: var(--tx-2); border-color: var(--border-2); }
+    .chip.on {
+      background: var(--accent-t);
+      border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+      color: var(--accent);
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ───────── Meta ───────── */
+    .meta {
+      display: flex; justify-content: space-between;
+      font-size: .75rem; color: var(--tx-3);
+      margin-bottom: 8px; padding: 0 2px;
+      transition: opacity .15s;
+    }
+    .meta.hide { opacity: 0; pointer-events: none; }
+    .meta code { font-family: 'SF Mono', 'Fira Code', monospace; font-size: .6875rem; }
+
+    /* ───────── Results ───────── */
+    .list { display: flex; flex-direction: column; gap: 2px; }
+
+    .item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      grid-template-rows: auto auto;
+      gap: 0 10px;
+      padding: 12px 14px;
+      border-radius: var(--r);
+      background: transparent;
+      transition: background .1s;
+    }
+    .item:hover { background: var(--el); }
+
+    .item .tag {
+      grid-row: 1 / 3;
+      align-self: start;
+      margin-top: 2px;
+      font-size: .5625rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      padding: 2px 6px;
       border-radius: 4px;
-      padding: 0.0625rem 0.3125rem;
+      white-space: nowrap;
+    }
+    .tag-chat  { background: var(--green-t); color: var(--green); }
+    .tag-mail  { background: var(--blue-t);  color: var(--blue);  }
+    .tag-drive { background: var(--amber-t); color: var(--amber); }
+    .tag-share { background: var(--rose-t);  color: var(--rose);  }
+
+    .item .title {
+      font-size: .875rem;
+      font-weight: 550;
+      color: var(--tx);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item .body {
+      grid-column: 2;
+      font-size: .8125rem;
+      color: var(--tx-2);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .item .body mark {
+      background: var(--accent-t);
+      color: var(--accent);
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+    .item .foot {
+      grid-column: 2;
+      display: flex; gap: 12px;
+      font-size: .6875rem; color: var(--tx-3);
+      margin-top: 6px;
     }
 
-    /* ── Animations ─────────────────────────────────────── */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to   { opacity: 1; transform: translateY(0); }
+    /* ───────── Stats ───────── */
+    .stats-row {
+      display: flex; gap: 8px; margin-top: 40px; padding-top: 24px;
+      border-top: 1px solid var(--border);
     }
-    .card { animation: fadeUp 0.25s ease both; }
-    .card:nth-child(2) { animation-delay: 0.03s; }
-    .card:nth-child(3) { animation-delay: 0.06s; }
-    .card:nth-child(4) { animation-delay: 0.09s; }
-    .card:nth-child(5) { animation-delay: 0.12s; }
+    .sbox {
+      flex: 1; text-align: center;
+      padding: 14px 0 12px;
+      border-radius: var(--r);
+      background: var(--el);
+    }
+    .sbox .n { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .sbox .l { font-size: .625rem; font-weight: 500; color: var(--tx-3); text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+    .n-g { color: var(--green); } .n-b { color: var(--blue); }
+    .n-a { color: var(--amber); } .n-r { color: var(--rose); }
 
-    /* ── Powered-by ────────────────────────────────────── */
-    .footer {
-      text-align: center;
-      margin-top: 2rem;
-      font-size: 0.6875rem;
-      color: var(--text-3);
+    /* ───────── Empty ───────── */
+    .empty { padding: 60px 20px; text-align: center; }
+    .empty p { color: var(--tx-3); font-size: .8125rem; line-height: 1.6; }
+    .empty .suggestions { margin-top: 16px; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+    .empty .suggestions button {
+      font: inherit; font-size: .75rem; font-weight: 500;
+      color: var(--tx-2); background: var(--el);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 4px 10px; cursor: pointer;
+      transition: all .12s;
     }
-    .footer a { color: var(--accent-2); text-decoration: none; }
-    .footer a:hover { text-decoration: underline; }
+    .empty .suggestions button:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ───────── Footer ───────── */
+    .foot-note {
+      text-align: center; margin-top: 24px;
+      font-size: .6875rem; color: var(--tx-3);
+    }
+    .foot-note a { color: var(--tx-2); text-decoration: none; }
+    .foot-note a:hover { color: var(--accent); }
+
+    /* ───────── Animations ───────── */
+    @keyframes enter { from { opacity:0; transform:translateY(4px) } to { opacity:1; transform:none } }
+    .item { animation: enter .2s ease both; }
+    .item:nth-child(2) { animation-delay:.02s }
+    .item:nth-child(3) { animation-delay:.04s }
+    .item:nth-child(4) { animation-delay:.06s }
+    .item:nth-child(5) { animation-delay:.08s }
+    .item:nth-child(n+6) { animation-delay:.1s }
+
+    /* ───────── Skeleton ───────── */
+    .skel { display:flex; flex-direction:column; gap:2px; }
+    .skel-row {
+      height: 72px; border-radius: var(--r);
+      background: linear-gradient(90deg, var(--el) 25%, var(--el-hover) 50%, var(--el) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="header">
-      <div class="logo"><span class="t">twake</span><span class="s">search</span></div>
-      <div class="tagline">Chat &middot; Mail &middot; Drive &middot; LinShare</div>
-    </header>
+<div class="shell">
+  <div class="brand"><h1><b>Twake</b> Search</h1></div>
 
-    <div class="search-wrap">
-      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input class="search-input" id="q" type="text" placeholder="Search everything..." autofocus autocomplete="off">
-      <span class="search-shortcut" id="shortcut-hint">/</span>
-    </div>
+  <div class="search-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="q" type="text" placeholder="Search chat, mail, drive, and shares..." autofocus autocomplete="off" spellcheck="false">
+    <span class="kbd" id="kh">/</span>
+  </div>
 
-    <div class="filters" id="filters">
-      <button class="pill on" data-src="all">All</button>
-      <button class="pill" data-src="chat"><span class="ico" style="background:var(--chat)"></span>Chat</button>
-      <button class="pill" data-src="mail"><span class="ico" style="background:var(--mail)"></span>Mail</button>
-      <button class="pill" data-src="drive"><span class="ico" style="background:var(--drive)"></span>Drive</button>
-      <button class="pill" data-src="share"><span class="ico" style="background:var(--share)"></span>LinShare</button>
-    </div>
+  <div class="bar">
+    <button class="chip on" data-s="all">All</button>
+    <button class="chip" data-s="chat"><span class="dot" style="background:var(--green)"></span>Chat</button>
+    <button class="chip" data-s="mail"><span class="dot" style="background:var(--blue)"></span>Mail</button>
+    <button class="chip" data-s="drive"><span class="dot" style="background:var(--amber)"></span>Drive</button>
+    <button class="chip" data-s="share"><span class="dot" style="background:var(--rose)"></span>Share</button>
+  </div>
 
-    <div class="meta-row" id="meta">
-      <span id="count"></span>
-      <span class="time" id="timing"></span>
-    </div>
+  <div class="meta hide" id="meta">
+    <span id="cnt"></span>
+    <span><code id="ms"></code></span>
+  </div>
 
-    <div id="out" class="results">
-      <div class="empty-state">
-        <div class="glyph">&#9889;</div>
-        <p>Server-side unified search across every Twake service.<br>
-        Powered by SQLite FTS5 with BM25 ranking.<br><br>
-        Try: <kbd>LUCIE</kbd> &nbsp; <kbd>OAuth</kbd> &nbsp; <kbd>PostgreSQL</kbd> &nbsp; <kbd>migration</kbd></p>
+  <div id="out">
+    <div class="empty">
+      <p>Unified full-text search across every Twake Workplace service.<br>Backed by SQLite FTS5 with BM25 relevance ranking.</p>
+      <div class="suggestions">
+        <button onclick="fill('LUCIE')">LUCIE</button>
+        <button onclick="fill('security')">security</button>
+        <button onclick="fill('Matrix')">Matrix</button>
+        <button onclick="fill('migration')">migration</button>
       </div>
-    </div>
-
-    <div class="stats" id="stats"></div>
-
-    <div class="footer">
-      Backed by <a href="https://github.com/JacobiusMakes/twake-search">twake-search</a> &mdash; FTS5 engine with 24 passing tests
     </div>
   </div>
 
-  <script>
-    const q = document.getElementById('q');
-    const out = document.getElementById('out');
-    const meta = document.getElementById('meta');
-    const countEl = document.getElementById('count');
-    const timingEl = document.getElementById('timing');
-    const hint = document.getElementById('shortcut-hint');
-    let src = 'all', timer;
+  <div class="stats-row" id="stats"></div>
+  <div class="foot-note">Powered by <a href="https://github.com/JacobiusMakes/twake-search">twake-search</a></div>
+</div>
 
-    // Filters
-    document.querySelectorAll('.pill').forEach(b => {
-      b.onclick = () => {
-        document.querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
-        b.classList.add('on');
-        src = b.dataset.src;
-        go();
-      };
-    });
+<script>
+const q=document.getElementById('q'),out=document.getElementById('out'),
+      meta=document.getElementById('meta'),cnt=document.getElementById('cnt'),
+      ms=document.getElementById('ms'),kh=document.getElementById('kh');
+let src='all',t;
 
-    // Input
-    q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(go, 180); });
-    q.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(timer); go(); } });
-    q.addEventListener('focus', () => hint.style.display = 'none');
-    q.addEventListener('blur', () => { if (!q.value) hint.style.display = ''; });
+/* filters */
+document.querySelectorAll('.chip').forEach(c=>{
+  c.onclick=()=>{
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on'); src=c.dataset.s; go();
+  };
+});
 
-    // Global / shortcut
-    document.addEventListener('keydown', e => {
-      if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
-    });
+/* input */
+q.oninput=()=>{clearTimeout(t);t=setTimeout(go,160)};
+q.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(t);go()}};
+q.onfocus=()=>kh.style.display='none';
+q.onblur=()=>{if(!q.value)kh.style.display=''};
+document.onkeydown=e=>{if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus()}};
 
-    async function go() {
-      const v = q.value.trim();
-      if (!v) {
-        meta.classList.remove('visible');
-        out.innerHTML = `<div class="empty-state"><div class="glyph">&#9889;</div><p>Server-side unified search across every Twake service.<br>Powered by SQLite FTS5 with BM25 ranking.<br><br>Try: <kbd>LUCIE</kbd> &nbsp; <kbd>OAuth</kbd> &nbsp; <kbd>PostgreSQL</kbd> &nbsp; <kbd>migration</kbd></p></div>`;
-        return;
-      }
+function fill(v){q.value=v;q.focus();go()}
 
-      const p = new URLSearchParams({ q: v, limit: 20 });
-      if (src !== 'all') p.set('sources', src);
+async function go(){
+  const v=q.value.trim();
+  if(!v){
+    meta.classList.add('hide');
+    out.innerHTML=`<div class="empty"><p>Unified full-text search across every Twake Workplace service.<br>Backed by SQLite FTS5 with BM25 relevance ranking.</p><div class="suggestions"><button onclick="fill('LUCIE')">LUCIE</button><button onclick="fill('security')">security</button><button onclick="fill('Matrix')">Matrix</button><button onclick="fill('migration')">migration</button></div></div>`;
+    return;
+  }
+  out.innerHTML='<div class="skel"><div class="skel-row"></div><div class="skel-row"></div></div>';
+  const p=new URLSearchParams({q:v,limit:20});
+  if(src!=='all')p.set('sources',src);
+  try{
+    const r=await fetch('/api/search?'+p);
+    const d=await r.json();
+    if(d.error){out.innerHTML=`<div class="empty"><p>${esc(d.error)}</p></div>`;return}
+    meta.classList.remove('hide');
+    cnt.textContent=d.total+' result'+(d.total!==1?'s':'');
+    ms.textContent=d.queryTimeMs+'ms';
+    if(!d.results.length){out.innerHTML=`<div class="empty"><p>No results for "${esc(v)}"</p></div>`;return}
+    out.innerHTML='<div class="list">'+d.results.map(r=>`
+      <div class="item">
+        <span class="tag tag-${r.source}">${r.source}</span>
+        <div class="title">${esc(r.title||r.sourceId)}</div>
+        <div class="body">${hl(r.snippet||'',v)}</div>
+        <div class="foot">
+          <span>${esc(r.author||'')}</span>
+          <span>${ago(r.timestamp)}</span>
+        </div>
+      </div>`).join('')+'</div>';
+  }catch(e){out.innerHTML=`<div class="empty"><p>${e.message}</p></div>`}
+}
 
-      try {
-        const r = await fetch('/api/search?' + p);
-        const d = await r.json();
-        if (d.error) { out.innerHTML = `<div class="empty-state"><div class="glyph">&#9888;&#65039;</div><p>${esc(d.error)}</p></div>`; return; }
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function hl(t,q){
+  let s=esc(t);
+  for(const w of q.split(/\s+/).filter(Boolean)){
+    s=s.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>');
+  }
+  return s;
+}
+function ago(ts){
+  if(!ts)return '';
+  const d=Date.now()-ts;
+  if(d<60e3)return 'now';
+  if(d<36e5)return Math.floor(d/6e4)+'m ago';
+  if(d<864e5)return Math.floor(d/36e5)+'h ago';
+  return Math.floor(d/864e5)+'d ago';
+}
 
-        meta.classList.add('visible');
-        countEl.textContent = `${d.total} result${d.total !== 1 ? 's' : ''}`;
-        timingEl.textContent = d.queryTimeMs + 'ms';
-
-        if (!d.results.length) {
-          out.innerHTML = `<div class="empty-state"><div class="glyph">&#128528;</div><p>Nothing matched &ldquo;${esc(v)}&rdquo;</p></div>`;
-          return;
-        }
-
-        out.innerHTML = d.results.map(r => {
-          const snippet = highlight(r.snippet || '', v);
-          return `<div class="card">
-            <div class="card-top">
-              <span class="badge ${r.source}">${r.source}</span>
-              <span class="card-title">${esc(r.title || r.sourceId)}</span>
-            </div>
-            ${snippet ? `<div class="card-body">${snippet}</div>` : ''}
-            <div class="card-foot">
-              <span>${esc(r.author || '')}</span>
-              <span>${ago(r.timestamp)}</span>
-              <span>&#9733; ${r.score?.toFixed(2) || '?'}</span>
-            </div>
-          </div>`;
-        }).join('');
-      } catch(e) {
-        out.innerHTML = `<div class="empty-state"><div class="glyph">&#128561;</div><p>${e.message}</p></div>`;
-      }
-    }
-
-    function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
-
-    function highlight(text, query) {
-      const safe = esc(text);
-      const words = query.split(/\s+/).filter(Boolean);
-      let result = safe;
-      for (const w of words) {
-        const re = new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-        result = result.replace(re, '<mark>$1</mark>');
-      }
-      return result;
-    }
-
-    function ago(ts) {
-      if (!ts) return '';
-      const d = Date.now() - ts;
-      if (d < 60000) return 'now';
-      if (d < 3600000) return Math.floor(d / 60000) + 'm';
-      if (d < 86400000) return Math.floor(d / 3600000) + 'h';
-      return Math.floor(d / 86400000) + 'd';
-    }
-
-    // Stats
-    (async () => {
-      try {
-        const r = await fetch('/api/stats');
-        const d = await r.json();
-        const s = d.bySource || {};
-        document.getElementById('stats').innerHTML = `
-          <div class="stat-box"><div class="stat-num">${d.totalDocuments || 0}</div><div class="stat-lbl">Total</div></div>
-          <div class="stat-box"><div class="stat-num chat">${s.chat || 0}</div><div class="stat-lbl">Chat</div></div>
-          <div class="stat-box"><div class="stat-num mail">${s.mail || 0}</div><div class="stat-lbl">Mail</div></div>
-          <div class="stat-box"><div class="stat-num drive">${s.drive || 0}</div><div class="stat-lbl">Drive</div></div>
-          <div class="stat-box"><div class="stat-num share">${s.share || 0}</div><div class="stat-lbl">Share</div></div>
-        `;
-      } catch {}
-    })();
-  </script>
+/* stats */
+(async()=>{
+  try{
+    const d=await(await fetch('/api/stats')).json();
+    const s=d.bySource||{};
+    document.getElementById('stats').innerHTML=`
+      <div class="sbox"><div class="n">${d.totalDocuments||0}</div><div class="l">Indexed</div></div>
+      <div class="sbox"><div class="n n-g">${s.chat||0}</div><div class="l">Chat</div></div>
+      <div class="sbox"><div class="n n-b">${s.mail||0}</div><div class="l">Mail</div></div>
+      <div class="sbox"><div class="n n-a">${s.drive||0}</div><div class="l">Drive</div></div>
+      <div class="sbox"><div class="n n-r">${s.share||0}</div><div class="l">Share</div></div>`;
+  }catch{}
+})();
+</script>
 </body>
 </html>
